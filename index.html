@@ -24,6 +24,7 @@
     input{width:100%;background:#101820;border:1px solid #40515e;color:white;border-radius:12px;padding:13px 14px;font-size:18px;outline:none}
     input:focus{border-color:var(--orange)}
     .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
     .result{background:var(--panel2);border-radius:16px;text-align:center;padding:18px 12px;margin-top:18px}
     .result small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.2px}
     .big{font-size:43px;line-height:1.2;font-weight:850;color:var(--orange);font-variant-numeric:tabular-nums;margin:5px 0}
@@ -50,12 +51,13 @@
   <section id="pacePanel" class="card">
     <div class="section-title">Oblicz tempo na kilometr</div>
     <label for="distanceP">Dystans (km)</label><input id="distanceP" type="number" min="0.01" step="0.001" value="10" inputmode="decimal">
-    <label>Czas biegu</label><div class="two">
-      <div><label for="minutesP">Minuty</label><input id="minutesP" type="number" min="0" value="45" inputmode="numeric"></div>
+    <label>Czas biegu</label><div class="three">
+      <div><label for="hoursP">Godziny</label><input id="hoursP" type="number" min="0" value="0" inputmode="numeric"></div>
+      <div><label for="minutesP">Minuty</label><input id="minutesP" type="number" min="0" max="59" value="45" inputmode="numeric"></div>
       <div><label for="secondsP">Sekundy</label><input id="secondsP" type="number" min="0" max="59" value="54" inputmode="numeric"></div>
     </div>
     <div class="result"><small>TWOJE TEMPO</small><div class="big" id="paceResult">4:35</div><div class="unit">min/km</div><div class="secondary" id="speedResult">13,09 km/h</div></div>
-    <p class="hint">Wpisz dystans i czas, a kalkulator przeliczy średnie tempo oraz prędkość.</p>
+    <p class="hint">Wpisz dystans i całkowity czas biegu, a kalkulator przeliczy średnie tempo oraz prędkość.</p>
   </section>
 
   <section id="timePanel" class="card hidden">
@@ -86,7 +88,7 @@ function clock(sec, hours=false){sec=Math.max(0,Math.round(sec));let h=Math.floo
 function paceFmt(sec){return `${Math.floor(sec/60)}:${pad(Math.round(sec%60))}`}
 function pl(n){return n.toFixed(2).replace('.',',')}
 function updatePace(){
- const d=num('distanceP'), t=num('minutesP')*60+num('secondsP');
+ const d=num('distanceP'), t=num('hoursP')*3600+num('minutesP')*60+num('secondsP');
  const pace=d>0?t/d:0;
  $('paceResult').textContent=d>0&&t>0?paceFmt(pace):'--:--';
  $('speedResult').textContent=d>0&&t>0?`${pl(3600/pace)} km/h`:'— km/h';
@@ -115,7 +117,7 @@ function mode(which){
  $('tabPace').classList.toggle('active',p);$('tabTime').classList.toggle('active',!p);
 }
 $('tabPace').onclick=()=>mode('pace');$('tabTime').onclick=()=>mode('time');
-['distanceP','minutesP','secondsP'].forEach(id=>$(id).addEventListener('input',updatePace));
+['distanceP','hoursP','minutesP','secondsP'].forEach(id=>$(id).addEventListener('input',updatePace));
 ['distanceT','minutesT','secondsT'].forEach(id=>$(id).addEventListener('input',updateTime));
 document.querySelectorAll('#distances button').forEach(b=>b.onclick=()=>{
  $('distanceT').value=b.dataset.km;
