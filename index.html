@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111820">
+  <meta name="description" content="RUN PACE — kalkulator tempa biegowego">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>RUN PACE</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101820;--panel:#1b2833;--panel2:#243440;--muted:#aab6c2;--orange:#ff9d36;--line:#354653}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(160deg,#17232d,#0d141b 65%);color:#f5f7fa;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .app{max-width:560px;margin:auto;padding:22px 18px calc(28px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 24px}
+    .brand{font-weight:900;letter-spacing:1.5px;font-size:26px}.brand span{color:var(--orange)}
+    .tag{font-size:10px;letter-spacing:1px;color:#b9c5ce;border:1px solid #53616b;border-radius:20px;padding:7px 10px}
+    .sub{font-size:11px;letter-spacing:1.7px;color:var(--muted);margin:0 0 13px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;background:#0d141b;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:22px}
+    .tabs button{border:0;background:transparent;color:var(--muted);padding:12px;border-radius:10px;font-weight:700;font-size:14px}
+    .tabs button.active{background:var(--orange);color:#1b1b1b}
+    .card{background:rgba(27,40,51,.94);border:1px solid #2c3d49;border-radius:20px;padding:19px;margin-bottom:15px;box-shadow:0 12px 30px #0002}
+    label{display:block;color:var(--muted);font-size:12px;margin:14px 0 7px}
+    input{width:100%;background:#101820;border:1px solid #40515e;color:white;border-radius:12px;padding:13px 14px;font-size:18px;outline:none}
+    input:focus{border-color:var(--orange)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .result{background:var(--panel2);border-radius:16px;text-align:center;padding:18px 12px;margin-top:18px}
+    .result small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.2px}
+    .big{font-size:43px;line-height:1.2;font-weight:850;color:var(--orange);font-variant-numeric:tabular-nums;margin:5px 0}
+    .unit{font-size:13px;color:#d4dde4}
+    .secondary{color:var(--muted);font-size:13px;margin-top:6px}
+    .quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .quick button,.action{border:1px solid #52616c;background:#18242e;color:#e8edf1;border-radius:20px;padding:9px 13px;font-size:12px}
+    .quick button.selected{border-color:var(--orange);color:var(--orange)}
+    .section-title{font-size:15px;font-weight:750;margin:4px 0 12px}
+    .splits{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    .splits th,.splits td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}
+    .splits th:first-child,.splits td:first-child{text-align:left}.splits th{color:var(--muted);font-weight:600}
+    .hidden{display:none!important}.hint{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 2px}
+    footer{text-align:center;color:#71818d;font-size:11px;margin:24px 0 5px}
+    @media(min-width:520px){.app{padding-top:32px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand">RUN <span>PACE</span></div><div class="tag">RUNNING TOOL</div></header>
+  <p class="sub">KALKULATOR TEMPA BIEGOWEGO</p>
+  <nav class="tabs"><button id="tabPace" class="active" type="button">Tempo / km</button><button id="tabTime" type="button">Czas biegu</button></nav>
+
+  <section id="pacePanel" class="card">
+    <div class="section-title">Oblicz tempo na kilometr</div>
+    <label for="distanceP">Dystans (km)</label><input id="distanceP" type="number" min="0.01" step="0.001" value="10" inputmode="decimal">
+    <label>Czas biegu</label><div class="two">
+      <div><label for="minutesP">Minuty</label><input id="minutesP" type="number" min="0" value="45" inputmode="numeric"></div>
+      <div><label for="secondsP">Sekundy</label><input id="secondsP" type="number" min="0" max="59" value="54" inputmode="numeric"></div>
+    </div>
+    <div class="result"><small>TWOJE TEMPO</small><div class="big" id="paceResult">4:35</div><div class="unit">min/km</div><div class="secondary" id="speedResult">13,09 km/h</div></div>
+    <p class="hint">Wpisz dystans i czas, a kalkulator przeliczy średnie tempo oraz prędkość.</p>
+  </section>
+
+  <section id="timePanel" class="card hidden">
+    <div class="section-title">Oblicz czas na dystansie</div>
+    <label for="distanceT">Dystans (km)</label><input id="distanceT" type="number" min="0.01" step="0.001" value="21.0975" inputmode="decimal">
+    <label>Tempo (min/km)</label><div class="two">
+      <div><label for="minutesT">Minuty</label><input id="minutesT" type="number" min="0" value="4" inputmode="numeric"></div>
+      <div><label for="secondsT">Sekundy</label><input id="secondsT" type="number" min="0" max="59" value="45" inputmode="numeric"></div>
+    </div>
+    <div class="quick" id="distances">
+      <button data-km="5">5 km</button><button data-km="10">10 km</button><button data-km="21.0975" class="selected">Półmaraton</button><button data-km="42.195">Maraton</button>
+    </div>
+    <div class="result"><small>PRZEWIDYWANY CZAS</small><div class="big" id="timeResult">1:40:09</div><div class="unit">godziny : minuty : sekundy</div><div class="secondary" id="timeSpeed">12,63 km/h</div></div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">Międzyczasy co 1 km</div>
+    <div class="secondary" id="splitCaption">Tempo 4:35 min/km</div>
+    <div style="overflow-x:auto;margin-top:10px"><table class="splits"><thead><tr><th>Km</th><th>Czas odcinka</th><th>Czas łączny</th></tr></thead><tbody id="splitRows"></tbody></table></div>
+  </section>
+  <footer>RUN PACE · Proste narzędzie dla biegaczy</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,Number($(id).value)||0);
+const pad=n=>String(n).padStart(2,'0');
+function clock(sec, hours=false){sec=Math.max(0,Math.round(sec));let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return hours||h>0?`${h}:${pad(m)}:${pad(s)}`:`${m}:${pad(s)}`}
+function paceFmt(sec){return `${Math.floor(sec/60)}:${pad(Math.round(sec%60))}`}
+function pl(n){return n.toFixed(2).replace('.',',')}
+function updatePace(){
+ const d=num('distanceP'), t=num('minutesP')*60+num('secondsP');
+ const pace=d>0?t/d:0;
+ $('paceResult').textContent=d>0&&t>0?paceFmt(pace):'--:--';
+ $('speedResult').textContent=d>0&&t>0?`${pl(3600/pace)} km/h`:'— km/h';
+ updateSplits(pace,d);
+}
+function updateTime(){
+ const d=num('distanceT'), pace=num('minutesT')*60+num('secondsT'), total=d*pace;
+ $('timeResult').textContent=d>0&&pace>0?clock(total,true):'--:--:--';
+ $('timeSpeed').textContent=pace>0?`${pl(3600/pace)} km/h`:'— km/h';
+ updateSplits(pace,d);
+}
+function updateSplits(pace,d){
+ $('splitCaption').textContent=pace>0?`Tempo ${paceFmt(pace)} min/km`:'Uzupełnij dane, aby zobaczyć międzyczasy';
+ const rows=$('splitRows');rows.innerHTML='';
+ if(!pace||!d)return;
+ const count=Math.min(50,Math.ceil(d));
+ for(let km=1;km<=count;km++){
+  const segment=Math.min(1,d-(km-1)),elapsed=pace*segment,cumulative=pace*Math.min(km,d);
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${km===count&&d%1!==0?`${(d).toLocaleString('pl-PL',{maximumFractionDigits:3})} km`:`${km} km`}</td><td>${clock(segment*pace)}</td><td>${clock(cumulative,true)}</td>`;
+  rows.appendChild(tr);
+ }
+}
+function mode(which){
+ const p=which==='pace';$('pacePanel').classList.toggle('hidden',!p);$('timePanel').classList.toggle('hidden',p);
+ $('tabPace').classList.toggle('active',p);$('tabTime').classList.toggle('active',!p);
+}
+$('tabPace').onclick=()=>mode('pace');$('tabTime').onclick=()=>mode('time');
+['distanceP','minutesP','secondsP'].forEach(id=>$(id).addEventListener('input',updatePace));
+['distanceT','minutesT','secondsT'].forEach(id=>$(id).addEventListener('input',updateTime));
+document.querySelectorAll('#distances button').forEach(b=>b.onclick=()=>{
+ $('distanceT').value=b.dataset.km;
+ document.querySelectorAll('#distances button').forEach(x=>x.classList.toggle('selected',x===b));
+ updateTime();
+});
+updatePace();updateTime();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js');
+</script>
+</body></html>
